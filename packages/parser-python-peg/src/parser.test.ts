@@ -334,24 +334,28 @@ describe("Python PEG parser / lexical descriptions", () => {
 });
 
 describe("Python PEG parser / lookahead, eager parse, cut", () => {
-  it("wraps &expr in a labelled group", () => {
+  it("represents &expr as positive lookahead", () => {
     const grammar = parse(`r: &'x' a`);
     expect(stripSource(grammar.rules[0]?.diagram.child)).toEqual({
       kind: "sequence",
       children: [
-        { kind: "group", label: "&", child: { kind: "terminal", text: "x" } },
+        { kind: "lookahead", polarity: "positive", child: { kind: "terminal", text: "x" } },
         { kind: "nonterminal", name: "a" },
       ],
     });
   });
 
-  it("wraps !expr in a labelled group", () => {
+  it("represents !expr as negative lookahead", () => {
     const grammar = parse(`r: !'x' a`);
     const child = grammar.rules[0]?.diagram.child as { children: Node[] };
     expect(stripSource(child.children[0]!)).toEqual({
-      kind: "group",
-      label: "!",
+      kind: "lookahead",
+      polarity: "negative",
       child: { kind: "terminal", text: "x" },
+    });
+    expect(child.children[0]?.source).toEqual({
+      start: { offset: 3, line: 1, column: 4 },
+      end: { offset: 7, line: 1, column: 8 },
     });
   });
 

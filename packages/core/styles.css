@@ -55,6 +55,21 @@
   fill: #666;
 }
 
+.choo-choo .lookahead-box {
+  fill: none;
+  stroke: #666;
+  stroke-width: 1;
+}
+
+.choo-choo .lookahead-label {
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.choo-choo .lookahead-connector {
+  stroke-width: 1;
+}
+
 .choo-choo-error {
   color: #b00;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

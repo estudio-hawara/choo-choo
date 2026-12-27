@@ -88,6 +88,12 @@ export interface Group extends NodeBase {
   label?: string;
 }
 
+export interface Lookahead extends NodeBase {
+  kind: "lookahead";
+  polarity: "positive" | "negative";
+  child: Node;
+}
+
 export interface Skip extends NodeBase {
   kind: "skip";
 }
@@ -105,6 +111,7 @@ export type Node =
   | Optional
   | Repetition
   | Group
+  | Lookahead
   | Skip;
 
 export type NodeKind = Node["kind"];
@@ -122,5 +129,6 @@ export const ALL_NODE_KINDS = [
   "optional",
   "repetition",
   "group",
+  "lookahead",
   "skip",
 ] as const satisfies readonly NodeKind[];

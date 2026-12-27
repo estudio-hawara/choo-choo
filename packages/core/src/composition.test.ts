@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   choice,
   diagram,
+  lookahead,
   nonTerminal,
   sequence,
   special,
@@ -11,6 +12,27 @@ import {
 import { composeRule } from "./composition.js";
 import type { ParsedGrammar } from "./grammar.js";
 import type { Node } from "./ir.js";
+
+it("composes and clones references inside lookahead predicates", () => {
+  const grammar: ParsedGrammar = {
+    rules: [
+      { name: "word", diagram: diagram(terminal("x")) },
+      { name: "guard", diagram: diagram(lookahead(nonTerminal("word"), "negative")) },
+      { name: "root", diagram: diagram(nonTerminal("guard")) },
+    ],
+  };
+  expect(composeRule(grammar, "guard", "no")).toBe(grammar.rules[1]?.diagram);
+  expect(composeRule(grammar, "root", "yes").child).toEqual(lookahead(terminal("x"), "negative"));
+  expect(composeRule(grammar, "root", "grouped").child).toEqual({
+    kind: "group",
+    label: "guard",
+    child: {
+      kind: "lookahead",
+      polarity: "negative",
+      child: { kind: "group", label: "word", child: terminal("x") },
+    },
+  });
+});
 
 function findRule(grammar: ParsedGrammar, name: string) {
   const rule = grammar.rules.find((candidate) => candidate.name === name);

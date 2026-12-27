@@ -81,8 +81,8 @@ alt           = element , { element } ;            (* sequence of elements; the 
                                                        (NAME followed by ":") *)
 
 element       = "&&" , atom                         (* eager parse — group "&&" *)
-              | "&"  , atom                         (* positive lookahead — group "&" *)
-              | "!"  , atom                         (* negative lookahead — group "!" *)
+              | "&"  , atom                         (* positive lookahead *)
+              | "!"  , atom                         (* negative lookahead *)
               | "~"                                 (* cut — silently dropped *)
               | atom , [ suffix ] ;
 
@@ -138,11 +138,13 @@ The contents are display text rather than nested PEG syntax: `|`, quoted strings
 
 ### Cut, lookahead, and eager parse
 
+The `&` and `!` mappings replace the previous labelled-group IR representation.
+
 | Source | IR | Why |
 |--------|-----|------|
-| `&expr`  | `group(expr, label = "&")`  | Positive lookahead. Same convention as `parser-peg`. |
-| `!expr`  | `group(expr, label = "!")`  | Negative lookahead. Same convention as `parser-peg`. |
-| `&&expr` | `group(expr, label = "&&")` | Eager parse. Only the label differs from `&`. |
+| `&expr`  | `lookahead(expr, "positive")` | Positive, non-consuming lookahead. |
+| `!expr`  | `lookahead(expr, "negative")` | Negative, non-consuming lookahead. |
+| `&&expr` | `group(expr, label = "&&")` | Eager parse, not a lookahead predicate. |
 | `~`      | (stripped)                  | Cut. It commits the parser to the current alternative; it has no visual meaning in a railroad diagram. |
 
 A `~` token is consumed and silently produces no IR. If a `~` is the only thing in an alt, the alt is empty and `GrammarSyntaxError("empty alternative")` is raised — the user has written an alt that contains no atoms.
@@ -173,8 +175,8 @@ Pasting raw `python.gram` from the CPython source therefore raises `GrammarSynta
 | `a*`                                | `optional(repetition(a))` — zero-or-more                      |
 | `a+`                                | `repetition(a)` — one-or-more                                 |
 | `s.a+`                              | `repetition(a, separator = s)`                                |
-| `&a`                                | `group(a, label = "&")`                                       |
-| `!a`                                | `group(a, label = "!")`                                       |
+| `&a`                                | `lookahead(a, "positive")`                                    |
+| `!a`                                | `lookahead(a, "negative")`                                    |
 | `&&a`                               | `group(a, label = "&&")`                                      |
 | `~`                                 | (stripped — no IR)                                            |
 | `(alternatives)`                    | Whatever the inner expression produces                        |
@@ -259,7 +261,7 @@ pattern_capture_target: !"_" NAME !'.' !'(' !'='
 for_stmt: 'for' star_targets 'in' ~ star_expressions ':' block
 ```
 
-- The negative-lookaheads on `pattern_capture_target` become five `group(_, label = "!")` nodes wrapped in a `sequence`. Note `"_"` is a soft keyword (double quotes) — it parses identically to `'_'`.
+- The negative-lookaheads on `pattern_capture_target` become five negative `lookahead` nodes wrapped in a `sequence`. Note `"_"` is a soft keyword (double quotes) — it parses identically to `'_'`.
 - `for_stmt`'s `~` after `'in'` is silently dropped; the result is a sequence of the visible elements.
 
 ### Comments

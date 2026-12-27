@@ -114,8 +114,8 @@ peggy does not have a cut operator. (Some PEG dialects use `~` or `!`-adjacent f
 | `a b`                                  | `sequence`                                                    |
 | `a / b`                                | `choice` (visually unordered in 0.1)                         |
 | `a?`, `a*`, `a+`                       | `optional`, `optional(repetition(a))`, `repetition`          |
-| `&expr`                                | `group(expr, label = "&")`                                   |
-| `!expr`                                | `group(expr, label = "!")`                                   |
+| `&expr`                                | `lookahead(expr, "positive")`                                 |
+| `!expr`                                | `lookahead(expr, "negative")`                                 |
 | `( expression )`                       | Whatever expression produces                                  |
 | `name:expr`, `@expr`, actions, init blocks, cut | (stripped — no IR)                                    |
 
@@ -158,7 +158,7 @@ bool = "true" / "false" / "maybe"
 identifier = &[a-zA-Z_] [a-zA-Z_0-9]+
 ```
 
-Two-element sequence: first `group(special("[a-zA-Z_]"), "&")`, then `repetition(special("[a-zA-Z_0-9]"))`.
+Two-element sequence: first `lookahead(special("[a-zA-Z_]"), "positive")`, then `repetition(special("[a-zA-Z_0-9]"))`. Negative `!` produces a `lookahead` with negative polarity. Neither predicate consumes input. This replaces the previous labelled-group IR representation.
 
 ### Actions and labels (dropped)
 

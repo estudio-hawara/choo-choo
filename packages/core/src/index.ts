@@ -13,6 +13,7 @@ export type {
   Optional,
   Repetition,
   Group,
+  Lookahead,
   Skip,
   SourcePosition,
   SourceRange,
@@ -34,6 +35,7 @@ export {
   oneOrMore,
   zeroOrMore,
   group,
+  lookahead,
   skip,
 } from "./builder.js";
 

@@ -5,6 +5,16 @@ description: The pure `render(diagram)` function that turns IR into a self-conta
 
 The renderer is the only component in `@choo-choo/core` that emits SVG. It is a **pure function** that consumes a `Diagram` [IR](./ir.md) tree and returns a self-contained SVG string. It never touches the DOM, depends on no runtime globals, and is safe to call on any JavaScript runtime (Node, Deno, Bun, Cloudflare Workers, browsers).
 
+### Lookahead predicates
+
+The `lookahead` node is a zero-width assertion, not a consuming group. Its
+operand is drawn in a separate box above a straight main rail, linked to it by
+a dashed line. The box is labelled `AHEAD` or `NOT AHEAD` according to
+polarity. This project-specific notation applies equally to complex operands;
+it does not mean “consume any character except the operand”. SVG classes
+`lookahead`, `lookahead-box`, `lookahead-label` and `lookahead-connector`
+allow styling without relying on colour to convey meaning.
+
 ## Contract
 
 ```ts

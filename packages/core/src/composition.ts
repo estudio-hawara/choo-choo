@@ -62,6 +62,7 @@ function substitute(node: Node, composed: Map<string, Diagram>, mode: "yes" | "g
       return next;
     }
     case "group":
+    case "lookahead":
       return { ...node, child: substitute(node.child, composed, mode) };
     case "diagram":
       throw new TypeError("composeRule: encountered nested Diagram node — IR invariant violated");
@@ -91,6 +92,7 @@ function cloneNode(node: Node): Node {
       return next;
     }
     case "group":
+    case "lookahead":
       return { ...node, child: cloneNode(node.child) };
     case "diagram":
       return { ...node, child: cloneNode(node.child) };
