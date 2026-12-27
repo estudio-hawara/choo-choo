@@ -26,6 +26,7 @@ function kindOf(node: Node): NodeKind {
     case "repetition":
       return node.kind;
     case "group":
+    case "lookahead":
       return node.kind;
     case "skip":
       return node.kind;
@@ -39,7 +40,7 @@ function kindOf(node: Node): NodeKind {
 describe("IR", () => {
   it("ALL_NODE_KINDS contains every kind exactly once", () => {
     expect(new Set(ALL_NODE_KINDS).size).toBe(ALL_NODE_KINDS.length);
-    expect(ALL_NODE_KINDS.length).toBe(13);
+    expect(ALL_NODE_KINDS.length).toBe(14);
   });
 
   it("discriminates every kind via the `kind` field", () => {
@@ -68,6 +69,7 @@ describe("IR", () => {
       { kind: "optional", child: { kind: "terminal", text: "x" }, skip: "top" },
       { kind: "repetition", child: { kind: "terminal", text: "x" } },
       { kind: "group", child: { kind: "terminal", text: "x" } },
+      { kind: "lookahead", polarity: "negative", child: { kind: "terminal", text: "x" } },
       { kind: "skip" },
     ];
 

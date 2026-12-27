@@ -5,6 +5,7 @@ import {
   diagram,
   end,
   group,
+  lookahead,
   nonTerminal,
   oneOrMore,
   optional,
@@ -51,6 +52,26 @@ describe("render / contract", () => {
 });
 
 describe("render / per-kind snapshots", () => {
+  it("renders a negative lookahead off the main rail", () => {
+    expect(render(diagram(lookahead(terminal("'''"), "negative")))).toMatchInlineSnapshot(
+      `"<svg xmlns="http://www.w3.org/2000/svg" class="choo-choo" viewBox="0 0 160 95" width="160" height="95"><g class="diagram"><g transform="translate(10 74)"><g class="start"><path d="M0 0 h20"/></g></g><g transform="translate(30 74)"><g class="lookahead negative"><path d="M0 0 h100"/><path class="lookahead-connector" stroke-dasharray="3 3" d="M50 0 V-16"/></g></g><g transform="translate(130 74)"><g class="end"><path d="M0 0 h20"/></g></g><g transform="translate(10 74)"><g class="start"><path d="M0 -10 v20"/></g></g><g transform="translate(30 74)"><g class="lookahead negative"><rect class="lookahead-box" x="0" y="-64" width="100" height="48" fill="none" stroke="currentColor"/><text class="lookahead-label" x="50" y="-51" text-anchor="middle">NOT AHEAD</text><g transform="translate(28 -33)"><g class="terminal"><rect x="0" y="-11" width="44" height="22" rx="10" ry="10"/><text x="22" y="5" text-anchor="middle">&apos;&apos;&apos;</text></g></g></g></g><g transform="translate(130 74)"><g class="end"><path d="M20 -10 v20"/></g></g></g></svg>"`,
+    );
+  });
+
+  it("renders a positive lookahead with a complex operand", () => {
+    const svg = render(diagram(lookahead(choice(terminal("a"), terminal("b")), "positive")));
+    expect(svg).toContain("AHEAD</text>");
+    expect(svg).toContain('class="lookahead-connector"');
+    expect(svg).toContain('class="choice"');
+    expect(svg).not.toContain("NOT AHEAD");
+  });
+
+  it("supports nested lookaheads", () => {
+    const svg = render(diagram(lookahead(lookahead(terminal("x"), "positive"), "negative")));
+    expect(svg).toContain("NOT AHEAD</text>");
+    expect(svg).toContain(">AHEAD</text>");
+    expect(svg.match(/class="lookahead-box"/g)).toHaveLength(2);
+  });
   it("terminal", () => {
     expect(render(diagram(terminal("if")))).toMatchInlineSnapshot(
       `"<svg xmlns="http://www.w3.org/2000/svg" class="choo-choo" viewBox="0 0 96 42" width="96" height="42"><g class="diagram"><g transform="translate(10 21)"><g class="start"><path d="M0 0 h20"/></g></g><g transform="translate(66 21)"><g class="end"><path d="M0 0 h20"/></g></g><g transform="translate(10 21)"><g class="start"><path d="M0 -10 v20"/></g></g><g transform="translate(30 21)"><g class="terminal"><rect x="0" y="-11" width="36" height="22" rx="10" ry="10"/><text x="18" y="5" text-anchor="middle">if</text></g></g><g transform="translate(66 21)"><g class="end"><path d="M20 -10 v20"/></g></g></g></svg>"`,

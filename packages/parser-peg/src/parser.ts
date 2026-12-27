@@ -10,7 +10,6 @@ import { GrammarSyntaxError, type Token } from "@choo-choo/parser-utils";
 import {
   makeChoice,
   makeDiagram,
-  makeGroup,
   makeNonTerminal,
   makeOptional,
   makeRepetition,
@@ -155,12 +154,16 @@ class PegParser {
       const predicateToken = this.lookahead!;
       this.advance();
       const atom = this.parseAtom();
-      const label = predicate === "AMP" ? "&" : "!";
-      return makeGroup(atom, label, {
-        start: predicateToken.source.start,
-        // biome-ignore lint/style/noNonNullAssertion: parseAtom always produces a node with source
-        end: atom.source!.end,
-      });
+      return {
+        kind: "lookahead",
+        polarity: predicate === "AMP" ? "positive" : "negative",
+        child: atom,
+        source: {
+          start: predicateToken.source.start,
+          // biome-ignore lint/style/noNonNullAssertion: parseAtom always produces a node with source
+          end: atom.source!.end,
+        },
+      };
     }
 
     const atom = this.parseAtom();

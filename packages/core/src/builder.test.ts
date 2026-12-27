@@ -5,6 +5,7 @@ import {
   diagram,
   end,
   group,
+  lookahead,
   nonTerminal,
   oneOrMore,
   optional,
@@ -15,6 +16,13 @@ import {
   terminal,
   zeroOrMore,
 } from "./builder.js";
+
+it("builds lookahead predicates and rejects invalid polarity", () => {
+  const child = terminal("x");
+  expect(lookahead(child, "positive")).toEqual({ kind: "lookahead", polarity: "positive", child });
+  expect(lookahead(child, "negative")).toEqual({ kind: "lookahead", polarity: "negative", child });
+  expect(() => lookahead(child, "other" as "positive")).toThrow(TypeError);
+});
 
 describe("builder / leaves", () => {
   beforeEach(() => {

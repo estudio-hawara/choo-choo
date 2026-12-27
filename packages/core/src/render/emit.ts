@@ -3,6 +3,7 @@ import type {
   Comment,
   End,
   Group,
+  Lookahead,
   Node,
   NonTerminal,
   Optional,
@@ -68,7 +69,28 @@ export function emit(node: Node, context: EmitContext): EmitLayers {
       return emitRepetition(node, context);
     case "group":
       return emitGroup(node, context);
+    case "lookahead":
+      return emitLookahead(node, context);
   }
+}
+
+function emitLookahead(node: Lookahead, context: EmitContext): EmitLayers {
+  const source = sourceAttributes(node, context.options);
+  const child = measure(node.child, context.options, context.cache);
+  const width = Math.max(child.width + 20, 100);
+  const childY = -22 - child.down;
+  const top = childY - child.up - 20;
+  const childLayers = translateLayers(emit(node.child, context), (width - child.width) / 2, childY);
+  const label = node.polarity === "negative" ? "NOT AHEAD" : "AHEAD";
+  const rails = `<path d="M0 0 h${formatNumber(width)}"/><path class="lookahead-connector" stroke-dasharray="3 3" d="M${formatNumber(width / 2)} 0 V-16"/>${childLayers.rails}`;
+  const box = `<rect class="lookahead-box" x="0" y="${formatNumber(top)}" width="${formatNumber(width)}" height="${formatNumber(-16 - top)}" fill="none" stroke="currentColor"/>`;
+  const text = `<text class="lookahead-label" x="${formatNumber(width / 2)}" y="${formatNumber(top + 13)}" text-anchor="middle">${label}</text>`;
+  return wrapClass(
+    `lookahead ${node.polarity}`,
+    source,
+    rails,
+    `${box}${text}${childLayers.boxes}`,
+  );
 }
 
 export function translateLayers(layers: EmitLayers, x: number, y: number): EmitLayers {

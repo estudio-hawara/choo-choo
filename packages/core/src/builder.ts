@@ -4,6 +4,7 @@ import type {
   Diagram,
   End,
   Group,
+  Lookahead,
   Node,
   NonTerminal,
   Optional,
@@ -166,6 +167,13 @@ export function group(child: Node, label?: string): Group {
   const node: Group = { kind: "group", child };
   if (label !== undefined) node.label = label;
   return node;
+}
+
+export function lookahead(child: Node, polarity: "positive" | "negative"): Lookahead {
+  if (polarity !== "positive" && polarity !== "negative") {
+    throw new TypeError(`lookahead: invalid polarity ${String(polarity)}`);
+  }
+  return { kind: "lookahead", child, polarity };
 }
 
 export function skip(): Skip {

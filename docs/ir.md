@@ -32,6 +32,7 @@ type Node =
   | Optional
   | Repetition
   | Group
+  | Lookahead
   | Skip;
 ```
 
@@ -51,6 +52,7 @@ type Node =
 | `optional`     | 1 child                          | Optional branch (sugar for `choice([skip, child])`).        |
 | `repetition`   | 1 child + optional separator     | One-or-more loop.                                           |
 | `group`        | 1 child + optional label         | Visual grouping box (no structural effect).                 |
+| `lookahead`    | 1 child + polarity               | Zero-width positive or negative syntactic predicate.        |
 | `skip`         | —                                | Explicit empty path; used inside `choice` or `optional`.    |
 
 ## Source location
@@ -232,6 +234,21 @@ interface Group {
   label?: string;
 }
 ```
+
+### `lookahead`
+
+```ts
+interface Lookahead {
+  kind: "lookahead";
+  polarity: "positive" | "negative";
+  child: Node;
+}
+```
+
+The positive predicate succeeds when its child matches at the current position;
+the negative predicate succeeds when it does not. Neither consumes input.
+`lookahead(child, polarity)` builds this node. Composition traverses its child.
+This is distinct from a visual `group`, even when that group is labelled `!` or `&`.
 
 ### `skip`
 

@@ -45,3 +45,16 @@ describe("Python PEG parser / python-mini.gram smoke test", () => {
     }
   });
 });
+
+it("renders grouped string-content lookahead without consuming its delimiter", () => {
+  const grammar = pythonPegParser.parse(`
+    stringitem: <any source character>
+    stringcontent: "'" (!"'" stringitem)* "'"
+    STRING: stringcontent
+  `);
+  const svg = render(composeRule(grammar, "STRING", "grouped"), { emitSourceData: true });
+  expect(svg).toContain("NOT AHEAD</text>");
+  expect(svg).toContain('class="lookahead negative"');
+  expect(svg).toContain("data-source-offset-start");
+  expect(svg).toContain("stringcontent");
+});

@@ -144,12 +144,18 @@ class PythonPegParser {
       const predicateToken = this.lookahead!;
       this.advance();
       const atom = this.parseAtom();
-      const label = t === "AMP" ? "&" : t === "AMPAMP" ? "&&" : "!";
-      return makeGroup(atom, label, {
+      const source = {
         start: predicateToken.source.start,
         // biome-ignore lint/style/noNonNullAssertion: parseAtom always produces a node with source
         end: atom.source!.end,
-      });
+      };
+      if (t === "AMPAMP") return makeGroup(atom, "&&", source);
+      return {
+        kind: "lookahead",
+        polarity: t === "AMP" ? "positive" : "negative",
+        child: atom,
+        source,
+      };
     }
 
     const atom = this.parseAtom();

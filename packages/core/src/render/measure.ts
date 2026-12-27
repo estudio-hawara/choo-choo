@@ -132,5 +132,13 @@ function compute(node: Node, options: ResolvedOptions, cache: MeasureCache): Mea
         down: childMeasurement.down + GROUP_PADDING_Y,
       };
     }
+    case "lookahead": {
+      const child = measure(node.child, options, cache);
+      return {
+        width: Math.max(child.width + 20, 100),
+        up: child.up + child.down + 42,
+        down: 0,
+      };
+    }
   }
 }

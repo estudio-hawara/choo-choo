@@ -170,14 +170,14 @@ describe("PEG parser / cardinalities", () => {
 });
 
 describe("PEG parser / lookahead predicates", () => {
-  it("wraps &expr in a labelled group", () => {
+  it("represents &expr as positive lookahead", () => {
     const grammar = parse(`r = &"x" .`);
     expect(stripSource(grammar.rules[0]?.diagram.child)).toEqual({
       kind: "sequence",
       children: [
         {
-          kind: "group",
-          label: "&",
+          kind: "lookahead",
+          polarity: "positive",
           child: { kind: "terminal", text: "x" },
         },
         { kind: "special", text: "." },
@@ -185,13 +185,17 @@ describe("PEG parser / lookahead predicates", () => {
     });
   });
 
-  it("wraps !expr in a labelled group", () => {
+  it("represents !expr as negative lookahead", () => {
     const grammar = parse(`r = !"x" .`);
     const child = grammar.rules[0]?.diagram.child as { children: Node[] };
     expect(stripSource(child.children[0]!)).toEqual({
-      kind: "group",
-      label: "!",
+      kind: "lookahead",
+      polarity: "negative",
       child: { kind: "terminal", text: "x" },
+    });
+    expect(child.children[0]?.source).toEqual({
+      start: { offset: 4, line: 1, column: 5 },
+      end: { offset: 8, line: 1, column: 9 },
     });
   });
 });
