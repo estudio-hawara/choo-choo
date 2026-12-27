@@ -1,5 +1,11 @@
 # @choo-choo/core
 
+## 0.3.0
+
+### Minor Changes
+
+- [#32](https://github.com/estudio-hawara/choo-choo/pull/32) [`0322c89`](https://github.com/estudio-hawara/choo-choo/commit/0322c89df64df4deda9b1fef5a730499f00a9d44) Thanks [@elcapo](https://github.com/elcapo)! - Represent positive and negative PEG lookahead as non-consuming assertions in the IR and render them separately from the main rail. Parsers now return `lookahead` nodes instead of labelled `group` nodes for `&` and `!`.
+
 ## 0.2.1
 
 ### Patch Changes

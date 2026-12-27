@@ -1,5 +1,12 @@
 # @choo-choo/react
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [[`0322c89`](https://github.com/estudio-hawara/choo-choo/commit/0322c89df64df4deda9b1fef5a730499f00a9d44)]:
+  - @choo-choo/core@0.3.0
+
 ## 0.1.3
 
 ### Patch Changes
