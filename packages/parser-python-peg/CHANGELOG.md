@@ -1,5 +1,11 @@
 # @choo-choo/parser-python-peg
 
+## 0.3.0
+
+### Minor Changes
+
+- [#30](https://github.com/estudio-hawara/choo-choo/pull/30) [`f03c7d0`](https://github.com/estudio-hawara/choo-choo/commit/f03c7d0f36cd78d2e7dfdd5e83732517bc67ac38) Thanks [@elcapo](https://github.com/elcapo)! - Add support for special elements in Python PEG grammars.
+
 ## 0.2.0
 
 ### Minor Changes
